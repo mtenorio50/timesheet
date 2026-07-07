@@ -1,0 +1,19 @@
+# dependencies
+node_modules/
+
+# env & secrets — never commit
+.env
+.env.*
+!.env.example
+
+# builds
+.next/
+dist/
+build/
+.expo/
+*.tsbuildinfo
+
+# logs & OS noise
+*.log
+.DS_Store
+Thumbs.db
