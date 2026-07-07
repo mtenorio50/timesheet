@@ -17,8 +17,8 @@
 | Requirements | /sit-down | done | famiglia/timesheet-app/sit-down.md + CONTEXT.md |
 | PRD | /contract | done | famiglia/timesheet-app/contract.md |
 | Slices | /capo | done | famiglia/timesheet-app/jobs/01..08 (approved by user) |
-| Isolate | /cleaner (isolate) | in-progress | git init + branch |
-| Implement | /soldato | pending | code |
+| Isolate | /cleaner (isolate) | done | branch job/timesheet-app off main (fresh repo, single sequential job — branch fallback, no worktree needed) |
+| Implement | /soldato | done (slice 01) | walking-skeleton: monorepo, web+API, mobile, Neon/PGlite, Better Auth, seed, /api/me |
 | Tests | /shakedown | pending | test report |
 | Security | /omerta | pending | famiglia/timesheet-app/security/ |
 | Architecture | /commission | pending | review notes |

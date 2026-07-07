@@ -8,10 +8,14 @@ node_modules/
 
 # builds
 .next/
+next-env.d.ts
 dist/
 build/
 .expo/
 *.tsbuildinfo
+
+# embedded local database
+.data/
 
 # logs & OS noise
 *.log
