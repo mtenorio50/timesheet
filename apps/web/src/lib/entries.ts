@@ -20,7 +20,7 @@ import {
 } from "@timesheet/core";
 import type { Database } from "../db";
 import type { SessionUser } from "./auth";
-import { entries } from "../db/schema";
+import { entries, user } from "../db/schema";
 import { getCompanySettings } from "./settings";
 import { HttpError } from "./http";
 
@@ -260,6 +260,52 @@ export async function createEntry(
       userId: user.id,
       date,
       updatedBy: user.id,
+      ...columns,
+    })
+    .returning();
+  return toTimeEntry(inserted!, settings);
+}
+
+/**
+ * Admin creates an entry on behalf of a specific worker, in any period.
+ * The acting admin is recorded as the last editor for accountability.
+ */
+export async function adminCreateEntryForUser(
+  db: Database,
+  admin: SessionUser,
+  targetUserId: string,
+  payload: CreateEntryPayload,
+  now: Date = new Date(),
+): Promise<TimeEntry> {
+  const settings = await getCompanySettings(db);
+  const date = payload.date ?? todayInCompanyZone(now);
+  if (!isValidCalendarDate(date)) {
+    throw new HttpError(400, `Invalid date "${date}": expected "yyyy-mm-dd".`);
+  }
+  const [targetUser] = await db
+    .select({ id: user.id })
+    .from(user)
+    .where(eq(user.id, targetUserId))
+    .limit(1);
+  if (!targetUser) {
+    throw new HttpError(404, `Worker ${targetUserId} not found.`);
+  }
+
+  const columns = toEntryColumns(payload, settings);
+  const existing = await findByUserAndDate(db, targetUserId, date);
+  if (existing) {
+    throw new HttpError(
+      409,
+      `${targetUserId} already has an entry for ${date}. Edit it instead.`,
+    );
+  }
+  const [inserted] = await db
+    .insert(entries)
+    .values({
+      id: crypto.randomUUID(),
+      userId: targetUserId,
+      date,
+      updatedBy: admin.id,
       ...columns,
     })
     .returning();

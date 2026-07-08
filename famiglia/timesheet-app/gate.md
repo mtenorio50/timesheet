@@ -2,6 +2,27 @@
 
 Latest slice appended on top.
 
+## Slice 06 — admin-dashboard
+
+- Date: 2026-07-09
+- Verdict: GREEN
+
+| Check | Result | Evidence |
+|-------|--------|----------|
+| Typecheck | PASS | 3 workspaces clean |
+| Integration tests | PASS | web: 40 total (6 new — overview 403 for non-admin, all-workers fortnight + worked totals + gaps, admin create in locked past period, admin-edit attribution, admin edit+delete any entry, paid-leave counted separately) |
+| Build | PASS | route /api/admin/entries; page /dashboard/overview |
+| Live smoke | PASS | admin creates entry for a worker (201); overview marks editedByAdmin:true |
+| Secrets scan | PASS | clean |
+| Scope check | PASS | admin-entries overview service; adminCreateEntryForUser; /api/admin/entries GET+POST; /dashboard/overview page with per-day inline editor; admin-client additions |
+
+Notes:
+- Overview computes worked vs leave totals, missing weekdays (≤ today), and per-day admin attribution in one query over the period's date range.
+- Admin edit/delete reuse /api/entries/[id] (admin bypasses lock + ownership); create-for-worker is the one new admin path.
+- Deactivated workers appear only where they have entries in the period.
+
+---
+
 ## Slice 05 — admin-roster-and-settings
 
 - Date: 2026-07-09

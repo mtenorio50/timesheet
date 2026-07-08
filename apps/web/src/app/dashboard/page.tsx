@@ -56,6 +56,7 @@ export default function DashboardPage() {
       </p>
       {currentUser.role === "admin" ? (
         <nav style={{ display: "flex", gap: 16, margin: "16px 0" }}>
+          <Link href="/dashboard/overview">Fortnight overview</Link>
           <Link href="/dashboard/users">Manage workers</Link>
           <Link href="/dashboard/settings">Company settings</Link>
         </nav>
