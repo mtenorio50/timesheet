@@ -2,6 +2,26 @@
 
 Latest slice appended on top.
 
+## FINAL BRANCH GATE (all 8 slices)
+
+- Date: 2026-07-09
+- Commit: dc18a3e (branch job/timesheet-app)
+- Verdict: GREEN
+
+| Check | Result | Evidence |
+|-------|--------|----------|
+| Typecheck | PASS | web + mobile + core, 0 errors |
+| Unit tests | PASS | core: 36 |
+| Integration tests | PASS | web: 47 (8 suites) — 83 tests total across the repo |
+| Build | PASS | Next.js production build compiles |
+| Security (/omerta) | PASS | security/signoff.md — retrofit audit, OWASP 2021 + ASVS L2 spot; non-blocking limitations recorded |
+| Secrets scan | PASS | branch history scanned; no secrets; .env untracked |
+| Lint | N/A | no linter configured (greenfield; a tooling slice can add ESLint) |
+
+Not yet done (pre-production, needs user): real Neon DATABASE_URL + migrate/seed; email provider for password reset; Xero hand-off decision; EAS build to verify mobile on-device (incl. push). See courier handoff + gate notes.
+
+---
+
 ## Slice 08 — reminders
 
 - Date: 2026-07-09
