@@ -51,6 +51,12 @@ export default function OverviewPage() {
           Next ›
         </button>
         <button onClick={() => setPeriodParam("current")}>Today</button>
+        <a
+          href={`/api/admin/export?period=${overview.period.index}`}
+          style={{ marginLeft: "auto" }}
+        >
+          Download CSV
+        </a>
       </div>
 
       {error && <p style={{ color: "#b3261e" }}>{error}</p>}

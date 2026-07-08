@@ -2,6 +2,26 @@
 
 Latest slice appended on top.
 
+## Slice 07 — pay-period CSV export (Xero hand-off)
+
+- Date: 2026-07-09
+- Verdict: GREEN (with an open product decision — see note)
+
+| Check | Result | Evidence |
+|-------|--------|----------|
+| Xero format verification | DONE | developer.xero.com (Payroll NZ API timesheets: date/earningsRateID/numberOfUnits) + Xero App Store: **Xero Payroll NZ has NO native CSV timesheet import.** Routes are the Payroll NZ API or a bridge (UpSheets) that accepts flexible CSV. |
+| Typecheck | PASS | 3 workspaces |
+| Unit tests | PASS | core: 32 (4 new — earningsRateFor mapping, CSV golden, RFC-4180 escaping, empty) |
+| Integration tests | PASS | web: 43 (3 new — admin-only 403, CSV attachment + header + row-per-entry, units total matches dashboard) |
+| Build | PASS | route /api/admin/export |
+| Live smoke | PASS | download returns text/csv attachment `timesheet_2026-06-29_2026-07-12.csv`, header + row, comma-note RFC-quoted, 8.5h correct |
+| Secrets scan | PASS | clean |
+| Scope check | PASS | core timesheet-csv; export builder; /api/admin/export; dashboard Download CSV link |
+
+**OPEN DECISION (surfaced to user):** the contract assumed a "Xero NZ CSV import template" that doesn't exist. Built a generic per-day CSV (Employee, Email, Date, Earnings Rate, Units, Notes) that maps to both UpSheets and the Payroll NZ API. User must confirm the payroll hand-off route (UpSheets mapping vs API integration vs match a sample) and the earnings-rate names / unit basis (Hours vs Days) against their real Xero setup before first payroll use.
+
+---
+
 ## Slice 06 — admin-dashboard
 
 - Date: 2026-07-09
