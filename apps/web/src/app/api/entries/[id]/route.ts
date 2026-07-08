@@ -2,9 +2,9 @@ import { getDb } from "../../../../db";
 import { requireUser, handleRoute } from "../../../../lib/http";
 import {
   getOwnEntryById,
-  updateOwnWorkedEntry,
+  updateEntry,
   deleteOwnEntry,
-  parseWorkedEntryInput,
+  parseEntryInput,
 } from "../../../../lib/entries";
 
 interface RouteContext {
@@ -31,9 +31,9 @@ export async function PATCH(
   return handleRoute(async () => {
     const worker = await requireUser(request);
     const { id } = await context.params;
-    const payload = parseWorkedEntryInput(await request.json());
+    const payload = parseEntryInput(await request.json());
     const db = await getDb();
-    const entry = await updateOwnWorkedEntry(db, worker, id, payload);
+    const entry = await updateEntry(db, worker, id, payload);
     return Response.json(entry);
   });
 }

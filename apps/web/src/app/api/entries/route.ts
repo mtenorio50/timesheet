@@ -1,7 +1,7 @@
 import { getDb } from "../../../db";
 import { requireUser, handleRoute, HttpError } from "../../../lib/http";
 import {
-  createWorkedEntry,
+  createEntry,
   parseCreateEntryInput,
   getPayPeriodView,
 } from "../../../lib/entries";
@@ -24,7 +24,7 @@ export async function POST(request: Request): Promise<Response> {
     const worker = await requireUser(request);
     const payload = parseCreateEntryInput(await request.json());
     const db = await getDb();
-    const entry = await createWorkedEntry(db, worker, payload);
+    const entry = await createEntry(db, worker, payload);
     return Response.json(entry, { status: 201 });
   });
 }

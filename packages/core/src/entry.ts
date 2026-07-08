@@ -13,6 +13,32 @@ export const ENTRY_KINDS = [
 ] as const;
 export type EntryKind = (typeof ENTRY_KINDS)[number];
 
+export const LEAVE_KINDS = [
+  "annual_leave",
+  "sick",
+  "public_holiday",
+  "unpaid",
+] as const;
+export type LeaveKind = (typeof LEAVE_KINDS)[number];
+
+export function isLeaveKind(kind: string): kind is LeaveKind {
+  return (LEAVE_KINDS as readonly string[]).includes(kind);
+}
+
+/**
+ * Hours a leave day counts toward totals and payroll: paid leave is the
+ * company Standard Day Hours; unpaid is zero (see CONTEXT.md).
+ */
+export function leaveDayHours(
+  kind: EntryKind,
+  standardDayHours: number,
+): number {
+  if (!isLeaveKind(kind)) {
+    throw new Error(`${kind} is not a leave kind; it has no leave-day hours.`);
+  }
+  return kind === "unpaid" ? 0 : standardDayHours;
+}
+
 /** One worker's record for one calendar day. */
 export interface TimeEntry {
   id: string;

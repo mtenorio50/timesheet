@@ -18,7 +18,7 @@
 | PRD | /contract | done | famiglia/timesheet-app/contract.md |
 | Slices | /capo | done | famiglia/timesheet-app/jobs/01..08 (approved by user) |
 | Isolate | /cleaner (isolate) | done | branch job/timesheet-app off main (fresh repo, single sequential job — branch fallback, no worktree needed) |
-| Implement | /soldato | done (slices 01-03) | 01 (3ef975c), 02 (3abb9cb), 03 pay-periods-and-lock done; next 04 leave / 05 admin |
+| Implement | /soldato | done (slices 01-04) | 01 (3ef975c), 02 (3abb9cb), 03 (a4fda2b), 04 leave-entries done; next 05 admin-roster-and-settings |
 | Tests | /shakedown | pending | test report |
 | Security | /omerta | pending | famiglia/timesheet-app/security/ |
 | Architecture | /commission | pending | review notes |

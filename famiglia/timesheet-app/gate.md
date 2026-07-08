@@ -2,6 +2,27 @@
 
 Latest slice appended on top.
 
+## Slice 04 — leave-entries
+
+- Date: 2026-07-09
+- Verdict: GREEN
+
+| Check | Result | Evidence |
+|-------|--------|----------|
+| Typecheck | PASS | 3 workspaces clean |
+| Unit tests | PASS | core: 28 (4 new — leaveDayHours paid=standard/unpaid=0/worked throws, isLeaveKind) |
+| Integration tests | PASS | web: 26 total (8 new — paid/unpaid leave hours, reject leave-with-times, reject worked-with-leave-kind, worked→leave replace = one entry, 409 dup, total counts leave, lock applies to leave) |
+| Build | PASS | compiles |
+| Live smoke | PASS | annual_leave 201 (8h, null times), leave+times 400, leave→worked PATCH 200 (one entry, 9h) |
+| Secrets scan | PASS | clean |
+| Scope check | PASS | core leave helpers; entries service unified worked/leave (input union, toEntryColumns, toTimeEntry leave hours); mobile DayEntry worked/leave toggle |
+
+Notes:
+- One row per day, one kind; switching worked↔leave is an explicit edit (PATCH), not a second row.
+- createWorkedEntry→createEntry, updateOwnWorkedEntry→updateEntry, parseWorkedEntryInput→parseEntryInput.
+
+---
+
 ## Slice 03 — pay-periods-and-lock
 
 - Date: 2026-07-09

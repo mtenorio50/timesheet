@@ -1,10 +1,16 @@
 import type {
   TimeEntry,
   WorkedEntryInput,
+  LeaveKind,
   PayPeriodView,
 } from "@timesheet/core";
 import { API_URL } from "./api";
 import { authHeaders } from "./auth-client";
+
+/** What a worker can save for a day: worked times, or a leave kind. */
+export type EntrySavePayload =
+  | ({ kind?: "worked" } & WorkedEntryInput)
+  | { kind: LeaveKind; notes?: string | null };
 
 /** Raised when a request cannot reach the server (offline / network). */
 export class OfflineError extends Error {
@@ -45,10 +51,10 @@ export async function fetchPeriod(
 
 const jsonHeaders = { "content-type": "application/json" };
 
-/** Create a worked entry for a specific day, or edit an existing one. */
+/** Create an entry (worked or leave) for a specific day, or edit an existing one. */
 export async function saveEntry(
   date: string,
-  input: WorkedEntryInput,
+  input: EntrySavePayload,
   existingId?: string,
 ): Promise<TimeEntry> {
   const response = existingId
