@@ -144,6 +144,23 @@ export const entries = pgTable(
   ],
 );
 
+// ---- Expo push tokens for reminders (one device row per token) ----
+
+export const pushTokens = pgTable(
+  "push_tokens",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    token: text("token").notNull().unique(),
+    // Company-zone calendar date this token was last reminded (idempotency).
+    lastRemindedDate: date("last_reminded_date"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("push_tokens_user_id_idx").on(table.userId)],
+);
+
 export const schema = {
   user,
   session,
@@ -151,4 +168,5 @@ export const schema = {
   verification,
   settings,
   entries,
+  pushTokens,
 };

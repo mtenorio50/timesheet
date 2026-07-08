@@ -2,6 +2,25 @@
 
 Latest slice appended on top.
 
+## Slice 08 — reminders
+
+- Date: 2026-07-09
+- Verdict: GREEN (server); mobile push delivery + deep-link need a dev-build/device to verify
+
+| Check | Result | Evidence |
+|-------|--------|----------|
+| Typecheck | PASS | 3 workspaces |
+| Unit tests | PASS | core: 36 (4 new — timeOfDayInTimeZone NZ, isReminderDue after-time/before-time/weekend) |
+| Integration tests | PASS | web: 47 (4 new — reminds only active+token+no-entry, idempotent same-day, not before time, not weekends; stub sender + injected clock) |
+| Build | PASS | routes /api/push/register, /api/cron/reminders |
+| Live smoke | PASS | register 204; cron wrong-secret 401; cron correct-secret 200 (ran:false, before reminder time in real NZ) |
+| Secrets scan | PASS | CRON_SECRET only in .env (gitignored) + .env.example placeholder |
+| Scope check | PASS | core reminder timing; push_tokens table; reminders service (register/remove/run, idempotent); push-sender adapter; push + cron routes; mobile push registration + reminder deep-link |
+
+**DEVICE-UNTESTED (needs EAS/dev build + physical device — not Expo Go):** actual Expo push delivery and the tap-to-open-today deep-link. Server decision/idempotency fully covered by injected-clock tests. Scheduler must POST /api/cron/reminders periodically on weekdays with the CRON_SECRET bearer.
+
+---
+
 ## Slice 07 — pay-period CSV export (Xero hand-off)
 
 - Date: 2026-07-09

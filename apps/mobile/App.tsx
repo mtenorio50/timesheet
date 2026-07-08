@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Button,
@@ -9,10 +9,15 @@ import {
   View,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
+import * as Notifications from "expo-notifications";
 import type { PayPeriodDay } from "@timesheet/core";
 import { authClient } from "./lib/auth-client";
 import { FortnightScreen } from "./screens/FortnightScreen";
 import { DayEntryScreen } from "./screens/DayEntryScreen";
+import {
+  registerForPushNotifications,
+  unregisterPushToken,
+} from "./lib/push";
 
 export default function App() {
   const { data: session, isPending: sessionLoading } = authClient.useSession();
@@ -35,6 +40,28 @@ export default function App() {
 function WorkerHome() {
   const [openDay, setOpenDay] = useState<PayPeriodDay | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [showToday, setShowToday] = useState(false);
+  const pushToken = useRef<string | null>(null);
+
+  // Register for reminders once signed in; a tapped reminder opens today.
+  useEffect(() => {
+    registerForPushNotifications().then((token) => {
+      pushToken.current = token;
+    });
+    const tapSub = Notifications.addNotificationResponseReceivedListener(
+      (response) => {
+        if (response.notification.request.content.data?.screen === "today") {
+          setShowToday(true);
+        }
+      },
+    );
+    return () => tapSub.remove();
+  }, []);
+
+  async function handleSignOut() {
+    if (pushToken.current) await unregisterPushToken(pushToken.current);
+    await authClient.signOut();
+  }
 
   if (openDay) {
     return (
@@ -48,8 +75,10 @@ function WorkerHome() {
   return (
     <FortnightScreen
       reloadKey={reloadKey}
+      openTodayOnLoad={showToday}
+      onTodayOpened={() => setShowToday(false)}
       onOpenDay={setOpenDay}
-      onSignOut={() => authClient.signOut()}
+      onSignOut={handleSignOut}
     />
   );
 }

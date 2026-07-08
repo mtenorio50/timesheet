@@ -22,6 +22,13 @@
       "when": 1783549023490,
       "tag": "0002_condemned_talon",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1783550532841,
+      "tag": "0003_flawless_trish_tilby",
+      "breakpoints": true
     }
   ]
 }

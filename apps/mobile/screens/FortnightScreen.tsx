@@ -8,7 +8,12 @@ import {
   Text,
   View,
 } from "react-native";
-import type { PayPeriodDay, PayPeriodView } from "@timesheet/core";
+import {
+  calendarDateInTimeZone,
+  COMPANY_TIMEZONE,
+  type PayPeriodDay,
+  type PayPeriodView,
+} from "@timesheet/core";
 import { fetchPeriod } from "../lib/entries";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -31,10 +36,14 @@ export function FortnightScreen({
   onSignOut,
   onOpenDay,
   reloadKey,
+  openTodayOnLoad = false,
+  onTodayOpened,
 }: {
   onSignOut: () => void;
   onOpenDay: (day: PayPeriodDay) => void;
   reloadKey: number;
+  openTodayOnLoad?: boolean;
+  onTodayOpened?: () => void;
 }) {
   const [view, setView] = useState<PayPeriodView | null>(null);
   const [periodIndex, setPeriodIndex] = useState<number | null>(null);
@@ -63,6 +72,16 @@ export function FortnightScreen({
     // reloadKey bumps after an edit so the list reflects saved changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reloadKey]);
+
+  // A tapped reminder deep-links straight to today's entry.
+  useEffect(() => {
+    if (!openTodayOnLoad || !view) return;
+    const today = calendarDateInTimeZone(new Date(), COMPANY_TIMEZONE);
+    const todayDay = view.days.find((day) => day.date === today);
+    if (todayDay) onOpenDay(todayDay);
+    onTodayOpened?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openTodayOnLoad, view]);
 
   if (loading && !view) return <ActivityIndicator style={{ marginTop: 40 }} />;
 
