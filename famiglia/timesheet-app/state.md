@@ -18,7 +18,7 @@
 | PRD | /contract | done | famiglia/timesheet-app/contract.md |
 | Slices | /capo | done | famiglia/timesheet-app/jobs/01..08 (approved by user) |
 | Isolate | /cleaner (isolate) | done | branch job/timesheet-app off main (fresh repo, single sequential job — branch fallback, no worktree needed) |
-| Implement | /soldato | done (slice 01) | walking-skeleton: monorepo, web+API, mobile, Neon/PGlite, Better Auth, seed, /api/me |
+| Implement | /soldato | in-progress (slice 02) | slice 01 done (3ef975c); slice 02 worker-daily-entry underway |
 | Tests | /shakedown | pending | test report |
 | Security | /omerta | pending | famiglia/timesheet-app/security/ |
 | Architecture | /commission | pending | review notes |

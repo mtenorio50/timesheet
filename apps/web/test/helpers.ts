@@ -22,6 +22,40 @@ export async function signInAsSeededAdmin(): Promise<{ sessionToken: string }> {
   return signInAs(SEEDED_ADMIN.email, SEEDED_ADMIN.password);
 }
 
+/** Create a worker account (via the admin API) and sign in as them. */
+export async function createWorkerAndSignIn(worker: {
+  name: string;
+  email: string;
+  password: string;
+}): Promise<{ sessionToken: string }> {
+  const auth = await getAuth();
+  await auth.api.createUser({
+    body: {
+      name: worker.name,
+      email: worker.email,
+      password: worker.password,
+      // The admin plugin types role as "admin" | "user"; our custom "worker"
+      // is stored verbatim at runtime. Cast keeps the domain role honest.
+      role: "worker" as "user",
+    },
+  });
+  return signInAs(worker.email, worker.password);
+}
+
+/** Authenticated fetch against a route handler using a bearer token. */
+export function authedRequest(
+  url: string,
+  sessionToken: string,
+  init: RequestInit = {},
+): Request {
+  const headers = new Headers(init.headers);
+  headers.set("authorization", `Bearer ${sessionToken}`);
+  if (init.body && !headers.has("content-type")) {
+    headers.set("content-type", "application/json");
+  }
+  return new Request(url, { ...init, headers });
+}
+
 export async function signInAs(
   email: string,
   password: string,

@@ -6,6 +6,7 @@ import {
   integer,
   date,
   index,
+  unique,
 } from "drizzle-orm/pg-core";
 
 // ---- Better Auth tables (user carries the admin plugin's role/ban fields) ----
@@ -107,4 +108,46 @@ export const settings = pgTable("settings", {
     .notNull(),
 });
 
-export const schema = { user, session, account, verification, settings };
+// ---- Time entries: one row per worker per day (see CONTEXT.md) ----
+
+export const entries = pgTable(
+  "entries",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    // Calendar date "yyyy-mm-dd" in the company timezone; server-assigned.
+    date: date("date").notNull(),
+    kind: text("kind", {
+      enum: ["worked", "annual_leave", "sick", "public_holiday", "unpaid"],
+    })
+      .default("worked")
+      .notNull(),
+    // Local wall-clock "HH:mm"; present for worked entries, null for leave.
+    timeIn: text("time_in"),
+    timeOut: text("time_out"),
+    breakMinutes: integer("break_minutes"),
+    notes: text("notes"),
+    // Who last wrote the row (worker themselves, or an admin correcting it).
+    updatedBy: text("updated_by"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    unique("entries_user_date_unq").on(table.userId, table.date),
+    index("entries_user_id_idx").on(table.userId),
+  ],
+);
+
+export const schema = {
+  user,
+  session,
+  account,
+  verification,
+  settings,
+  entries,
+};

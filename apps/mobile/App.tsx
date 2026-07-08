@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   ActivityIndicator,
   Button,
@@ -9,9 +9,8 @@ import {
   View,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
-import type { CurrentUser } from "@timesheet/core";
-import { authClient, authHeaders } from "./lib/auth-client";
-import { API_URL } from "./lib/api";
+import { authClient } from "./lib/auth-client";
+import { TodayEntryScreen } from "./screens/TodayEntryScreen";
 
 export default function App() {
   const { data: session, isPending: sessionLoading } = authClient.useSession();
@@ -22,7 +21,7 @@ export default function App() {
       {sessionLoading ? (
         <ActivityIndicator />
       ) : session ? (
-        <ProfileScreen />
+        <TodayEntryScreen onSignOut={() => authClient.signOut()} />
       ) : (
         <SignInScreen />
       )}
@@ -82,51 +81,6 @@ function SignInScreen() {
         disabled={submitting || !email || !password}
       />
       <Text style={styles.hint}>Accounts are created by your admin.</Text>
-    </View>
-  );
-}
-
-function ProfileScreen() {
-  const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch(`${API_URL}/api/me`, { headers: authHeaders() })
-      .then(async (response) => {
-        if (!response.ok) {
-          throw new Error(`Could not load your profile (${response.status}).`);
-        }
-        return (await response.json()) as CurrentUser;
-      })
-      .then((loadedUser) => {
-        if (!cancelled && loadedUser) setCurrentUser(loadedUser);
-      })
-      .catch((profileError: Error) => {
-        if (!cancelled) setLoadError(profileError.message);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  if (loadError) {
-    return (
-      <View style={styles.form}>
-        <Text style={styles.error}>{loadError}</Text>
-        <Button title="Sign out" onPress={() => authClient.signOut()} />
-      </View>
-    );
-  }
-  if (!currentUser) return <ActivityIndicator />;
-
-  return (
-    <View style={styles.form}>
-      <Text style={styles.title}>Welcome, {currentUser.name}</Text>
-      <Text>
-        {currentUser.email} — {currentUser.role}
-      </Text>
-      <Button title="Sign out" onPress={() => authClient.signOut()} />
     </View>
   );
 }
