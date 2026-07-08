@@ -3,6 +3,7 @@ import { requireUser, handleRoute } from "../../../../lib/http";
 import {
   getOwnEntryById,
   updateOwnWorkedEntry,
+  deleteOwnEntry,
   parseWorkedEntryInput,
 } from "../../../../lib/entries";
 
@@ -18,7 +19,7 @@ export async function GET(
     const worker = await requireUser(request);
     const { id } = await context.params;
     const db = await getDb();
-    const entry = await getOwnEntryById(db, worker.id, id);
+    const entry = await getOwnEntryById(db, worker, id);
     return Response.json(entry);
   });
 }
@@ -32,7 +33,20 @@ export async function PATCH(
     const { id } = await context.params;
     const payload = parseWorkedEntryInput(await request.json());
     const db = await getDb();
-    const entry = await updateOwnWorkedEntry(db, worker.id, id, payload);
+    const entry = await updateOwnWorkedEntry(db, worker, id, payload);
     return Response.json(entry);
+  });
+}
+
+export async function DELETE(
+  request: Request,
+  context: RouteContext,
+): Promise<Response> {
+  return handleRoute(async () => {
+    const worker = await requireUser(request);
+    const { id } = await context.params;
+    const db = await getDb();
+    await deleteOwnEntry(db, worker, id);
+    return new Response(null, { status: 204 });
   });
 }

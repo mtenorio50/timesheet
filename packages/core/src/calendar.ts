@@ -18,6 +18,28 @@ export function calendarDateInTimeZone(instant: Date, timeZone: string): string 
   return formatter.format(instant);
 }
 
+/** Parse a calendar date to its UTC-midnight instant (safe for day math). */
+function toUtcMidnight(date: string): number {
+  const [year, month, day] = date.split("-").map(Number);
+  return Date.UTC(year!, month! - 1, day!);
+}
+
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+/** Whole calendar days from `from` to `to` (negative if `to` precedes `from`). */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((toUtcMidnight(to) - toUtcMidnight(from)) / MS_PER_DAY);
+}
+
+/** The calendar date `offset` days after `date` (offset may be negative). */
+export function addDays(date: string, offset: number): string {
+  const shifted = new Date(toUtcMidnight(date) + offset * MS_PER_DAY);
+  const year = shifted.getUTCFullYear();
+  const month = String(shifted.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(shifted.getUTCDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 export function isValidCalendarDate(candidate: string): boolean {
   if (!CALENDAR_DATE.test(candidate)) return false;
   const [year, month, day] = candidate.split("-").map(Number);

@@ -9,8 +9,10 @@ import {
   View,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
+import type { PayPeriodDay } from "@timesheet/core";
 import { authClient } from "./lib/auth-client";
-import { TodayEntryScreen } from "./screens/TodayEntryScreen";
+import { FortnightScreen } from "./screens/FortnightScreen";
+import { DayEntryScreen } from "./screens/DayEntryScreen";
 
 export default function App() {
   const { data: session, isPending: sessionLoading } = authClient.useSession();
@@ -21,11 +23,34 @@ export default function App() {
       {sessionLoading ? (
         <ActivityIndicator />
       ) : session ? (
-        <TodayEntryScreen onSignOut={() => authClient.signOut()} />
+        <WorkerHome />
       ) : (
         <SignInScreen />
       )}
     </SafeAreaView>
+  );
+}
+
+/** Two-screen worker flow: the fortnight list, and one day's editor. */
+function WorkerHome() {
+  const [openDay, setOpenDay] = useState<PayPeriodDay | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  if (openDay) {
+    return (
+      <DayEntryScreen
+        day={openDay}
+        onBack={() => setOpenDay(null)}
+        onChanged={() => setReloadKey((key) => key + 1)}
+      />
+    );
+  }
+  return (
+    <FortnightScreen
+      reloadKey={reloadKey}
+      onOpenDay={setOpenDay}
+      onSignOut={() => authClient.signOut()}
+    />
   );
 }
 

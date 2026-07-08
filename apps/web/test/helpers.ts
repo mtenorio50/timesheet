@@ -1,6 +1,13 @@
 import { getDb } from "../src/db";
 import { getAuth } from "../src/lib/auth";
 import { seedFirstRun } from "../src/db/seed";
+import { settings } from "../src/db/schema";
+
+/** Point the fortnight cycle at a chosen anchor date, to exercise lock rules. */
+export async function setAnchorDate(anchorDate: string): Promise<void> {
+  const db = await getDb();
+  await db.update(settings).set({ anchorDate });
+}
 
 export const SEEDED_ADMIN = {
   name: "Test Admin",

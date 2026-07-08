@@ -1,19 +1,65 @@
-# Gate — timesheet-app / slice 01 walking-skeleton
+# Gate — timesheet-app
 
-- Date: 2026-07-08
-- Commit: (this commit)
+Latest slice appended on top.
+
+## Slice 03 — pay-periods-and-lock
+
+- Date: 2026-07-09
 - Verdict: GREEN
 
 | Check | Result | Evidence |
 |-------|--------|----------|
-| Typecheck | PASS | `npm run typecheck` — web, mobile, core all clean, 0 errors |
-| Lint | N/A | No linter configured yet in this greenfield slice; deferred to a tooling slice |
-| Unit + integration tests | PASS | `apps/web` vitest: 4/4 integration tests pass (sign-in success/failure, /api/me auth, no sign-up). core: no tests yet (--passWithNoTests) |
-| Build | PASS | `npm run build` — Next.js production build compiled successfully, routes /, /dashboard, /api/auth/[...all], /api/me |
-| Live smoke | PASS | Against `npm run start` on :3000 — unauth /api/me=401, admin sign-in returns bearer token, /api/me=200 with admin JSON, sign-up=400 (closed roster) |
-| Secrets scan | PASS | `.env`, `.data/`, `node_modules/` gitignored & unstaged; staged diff scanned, no real secrets (only .env.example placeholders) |
-| Scope check | PASS | Diff is all slice-01 monorepo scaffolding + auth walking skeleton; no unrelated changes |
+| Typecheck | PASS | 3 workspaces clean |
+| Lint | N/A | No linter yet |
+| Unit tests | PASS | core: 24 tests (period math: index/boundaries/negative, NZ current-period rollover, 14-day listing, in-period, worker lock incl. future-period) |
+| Integration tests | PASS | web: 18 total; 6 new — backdate within current period (201), locked past-period write (403), anchor-move unlocks, delete own current entry (204), 14-day view + total + lock flags, past period all-locked |
+| Build | PASS | routes unchanged; compiles |
+| Live smoke | PASS | Worker: locked date 403 (useful msg), backdate-in-period 201, past-period view 14/14 locked. Admin: bypasses lock (201) — confirms slice-06 admin path early |
+| Secrets scan | PASS | clean |
+| Scope check | PASS | core periods + calendar day-math; entries service lock/delete/period-view; entry routes GET/DELETE; mobile Fortnight+DayEntry screens |
 
 Notes:
-- next-env.d.ts (auto-generated) unstaged and gitignored.
-- Lint/e2e tooling intentionally not set up in slice 01; /shakedown and a later tooling pass will add them.
+- Lock rule lives at the API (assertCanWrite): workers bound to current period, admins unrestricted.
+- Period-view types moved to core so web + mobile share one shape.
+- TodayEntryScreen replaced by FortnightScreen + DayEntryScreen.
+
+---
+
+## Slice 02 — worker-daily-entry
+
+- Date: 2026-07-09
+- Verdict: GREEN
+
+| Check | Result | Evidence |
+|-------|--------|----------|
+| Typecheck | PASS | `npm run typecheck` — web, mobile, core clean |
+| Lint | N/A | No linter configured yet (deferred to a tooling slice) |
+| Unit tests | PASS | core: 13 tests (hours computation incl. break/precision/invalid-range; NZ calendar-date incl. DST) |
+| Integration tests | PASS | web: 12 tests total; 8 new for entries — create/read/update own, reject in≥out, duplicate day (409), client-supplied hours (400), unauth (401), worker isolation read+write (404) |
+| Build | PASS | `npm run build` — routes /api/entries, /api/entries/[id], /api/entries/today registered |
+| Live smoke | PASS | Against running server: today=null → create 201 (hours 9, date 2026-07-09 NZ) → dup 409 → bad range 400 (useful msg) → client hours 400 → update 200 (hours 8.5) |
+| Secrets scan | PASS | .env/.data/node_modules gitignored+unstaged; staged diff clean |
+| Scope check | PASS | Only slice-02 files: core hours/calendar/entry, entries table+migration, entries service+routes, mobile entry screen |
+
+Notes:
+- Hours are computed on read, never stored (no hours column) — structurally enforces the "derived" rule.
+- Break deduction respected from settings (default off); break field surfaces in slice 05.
+- Backdating/lock, delete, and fortnight view are slice 03; leave kinds slice 04.
+
+---
+
+## Slice 01 — walking-skeleton
+
+- Date: 2026-07-08
+- Commit: 3ef975c
+- Verdict: GREEN
+
+| Check | Result | Evidence |
+|-------|--------|----------|
+| Typecheck | PASS | web, mobile, core — 0 errors |
+| Lint | N/A | No linter yet |
+| Tests | PASS | 4 integration (sign-in success/failure, /api/me auth, no sign-up) |
+| Build | PASS | Next.js production build |
+| Live smoke | PASS | unauth 401, admin sign-in→token, /api/me 200, sign-up 400 |
+| Secrets scan | PASS | .env/.data gitignored; staged diff clean |
+| Scope check | PASS | slice-01 scaffolding only |

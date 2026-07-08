@@ -1,4 +1,8 @@
-import type { TimeEntry, WorkedEntryInput } from "@timesheet/core";
+import type {
+  TimeEntry,
+  WorkedEntryInput,
+  PayPeriodView,
+} from "@timesheet/core";
 import { API_URL } from "./api";
 import { authHeaders } from "./auth-client";
 
@@ -31,35 +35,41 @@ async function parseOrThrow(response: Response): Promise<unknown> {
   throw new Error(problem?.error ?? `Request failed (${response.status}).`);
 }
 
-export interface TodayResult {
-  date: string;
-  entry: TimeEntry | null;
+/** The worker's fortnight; `period` is "current" or an integer index string. */
+export async function fetchPeriod(
+  period: string = "current",
+): Promise<PayPeriodView> {
+  const response = await apiFetch(`/api/entries?period=${period}`);
+  return (await parseOrThrow(response)) as PayPeriodView;
 }
 
-export async function fetchToday(): Promise<TodayResult> {
-  const response = await apiFetch("/api/entries/today");
-  return (await parseOrThrow(response)) as TodayResult;
-}
+const jsonHeaders = { "content-type": "application/json" };
 
-export async function createTodayEntry(
+/** Create a worked entry for a specific day, or edit an existing one. */
+export async function saveEntry(
+  date: string,
   input: WorkedEntryInput,
+  existingId?: string,
 ): Promise<TimeEntry> {
-  const response = await apiFetch("/api/entries", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(input),
-  });
+  const response = existingId
+    ? await apiFetch(`/api/entries/${existingId}`, {
+        method: "PATCH",
+        headers: jsonHeaders,
+        body: JSON.stringify(input),
+      })
+    : await apiFetch("/api/entries", {
+        method: "POST",
+        headers: jsonHeaders,
+        body: JSON.stringify({ ...input, date }),
+      });
   return (await parseOrThrow(response)) as TimeEntry;
 }
 
-export async function updateEntry(
-  entryId: string,
-  input: WorkedEntryInput,
-): Promise<TimeEntry> {
+export async function deleteEntry(entryId: string): Promise<void> {
   const response = await apiFetch(`/api/entries/${entryId}`, {
-    method: "PATCH",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(input),
+    method: "DELETE",
   });
-  return (await parseOrThrow(response)) as TimeEntry;
+  if (!response.ok && response.status !== 204) {
+    await parseOrThrow(response);
+  }
 }
