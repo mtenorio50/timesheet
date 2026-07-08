@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import type { CurrentUser } from "@timesheet/core";
 import { authClient } from "../../lib/auth-client";
 
@@ -47,12 +48,22 @@ export default function DashboardPage() {
   }
 
   return (
-    <main style={{ maxWidth: 640, margin: "5vh auto", padding: 24 }}>
+    <main style={{ maxWidth: 720, margin: "5vh auto", padding: 24 }}>
       <h1 style={{ fontSize: 22 }}>Welcome, {currentUser.name}</h1>
       <p>
         Signed in as <strong>{currentUser.email}</strong> — role:{" "}
         <strong>{currentUser.role}</strong>
       </p>
+      {currentUser.role === "admin" ? (
+        <nav style={{ display: "flex", gap: 16, margin: "16px 0" }}>
+          <Link href="/dashboard/users">Manage workers</Link>
+          <Link href="/dashboard/settings">Company settings</Link>
+        </nav>
+      ) : (
+        <p style={{ color: "#5f6368" }}>
+          Log your time in the Royal Glass Timesheet app on your phone.
+        </p>
+      )}
       <button onClick={handleSignOut} style={{ padding: 8 }}>
         Sign out
       </button>

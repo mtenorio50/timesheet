@@ -3,6 +3,7 @@ import type {
   WorkedEntryInput,
   LeaveKind,
   PayPeriodView,
+  CompanySettings,
 } from "@timesheet/core";
 import { API_URL } from "./api";
 import { authHeaders } from "./auth-client";
@@ -47,6 +48,11 @@ export async function fetchPeriod(
 ): Promise<PayPeriodView> {
   const response = await apiFetch(`/api/entries?period=${period}`);
   return (await parseOrThrow(response)) as PayPeriodView;
+}
+
+export async function fetchSettings(): Promise<CompanySettings> {
+  const response = await apiFetch("/api/settings");
+  return (await parseOrThrow(response)) as CompanySettings;
 }
 
 const jsonHeaders = { "content-type": "application/json" };

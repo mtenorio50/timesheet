@@ -4,6 +4,7 @@ import {
   timestamp,
   boolean,
   integer,
+  doublePrecision,
   date,
   index,
   unique,
@@ -97,7 +98,7 @@ export const verification = pgTable(
 export const settings = pgTable("settings", {
   id: integer("id").primaryKey().default(1),
   anchorDate: date("anchor_date").notNull(),
-  standardDayHours: integer("standard_day_hours").default(8).notNull(),
+  standardDayHours: doublePrecision("standard_day_hours").default(8).notNull(),
   breakDeductionEnabled: boolean("break_deduction_enabled")
     .default(false)
     .notNull(),

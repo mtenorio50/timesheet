@@ -2,6 +2,28 @@
 
 Latest slice appended on top.
 
+## Slice 05 — admin-roster-and-settings
+
+- Date: 2026-07-09
+- Verdict: GREEN
+
+| Check | Result | Evidence |
+|-------|--------|----------|
+| Typecheck | PASS | 3 workspaces clean |
+| Unit tests | PASS | core: 28 (unchanged) |
+| Integration tests | PASS | web: 34 total (8 new — admin creates worker who signs in, roster 403 for non-admin, deactivate blocks sign-in, settings PUT admin-only + 400 on invalid, anchor change moves lock boundary, break deduction math, bad-break 400) |
+| Build | PASS | routes /api/admin/users, /api/admin/users/[id], /api/settings; pages /dashboard/{users,settings} |
+| Live smoke | PASS | create worker 201 → signs in; deactivate 200 → sign-in 403; settings PUT 200 (break on, 7.5h); worker roster 403 |
+| Secrets scan | PASS | clean |
+| Scope check | PASS | requireAdmin; users + settings services; admin API routes; admin web pages; mobile settings fetch + conditional break field; standard_day_hours → doublePrecision |
+
+Notes:
+- Deactivate = Better Auth ban (blocks sign-in) via direct column write; historical entries preserved.
+- standard_day_hours changed integer→doublePrecision to allow 7.5h days (migration 0002).
+- GET /api/settings readable by any authed user (mobile needs break/hours config); PUT admin-only.
+
+---
+
 ## Slice 04 — leave-entries
 
 - Date: 2026-07-09

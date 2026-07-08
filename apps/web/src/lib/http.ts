@@ -27,6 +27,15 @@ export async function requireUser(request: Request): Promise<SessionUser> {
   return sessionUser;
 }
 
+/** Resolve the signed-in user and require the admin role, or throw. */
+export async function requireAdmin(request: Request): Promise<SessionUser> {
+  const user = await requireUser(request);
+  if (user.role !== "admin") {
+    throw new HttpError(403, "Admins only.");
+  }
+  return user;
+}
+
 /**
  * Run a route body, translating HttpError and validation failures into clean
  * JSON responses so each route reads as a straight line of intent.

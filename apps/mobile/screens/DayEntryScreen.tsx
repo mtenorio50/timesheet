@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Button,
   Pressable,
@@ -14,7 +14,12 @@ import {
   type TimeEntry,
   type PayPeriodDay,
 } from "@timesheet/core";
-import { saveEntry, deleteEntry, type EntrySavePayload } from "../lib/entries";
+import {
+  saveEntry,
+  deleteEntry,
+  fetchSettings,
+  type EntrySavePayload,
+} from "../lib/entries";
 
 type Mode = "worked" | "leave";
 
@@ -25,14 +30,18 @@ const LEAVE_LABELS: Record<LeaveKind, string> = {
   unpaid: "Unpaid",
 };
 
-function useLivePreview(timeIn: string, timeOut: string): string {
+function useLivePreview(
+  timeIn: string,
+  timeOut: string,
+  breakMinutes: number | undefined,
+): string {
   return useMemo(() => {
     try {
-      return `${computeWorkedHours({ timeIn, timeOut })} hours`;
+      return `${computeWorkedHours({ timeIn, timeOut, breakMinutes })} hours`;
     } catch {
       return "Enter start and finish as HH:mm";
     }
-  }, [timeIn, timeOut]);
+  }, [timeIn, timeOut, breakMinutes]);
 }
 
 export function DayEntryScreen({
@@ -56,10 +65,21 @@ export function DayEntryScreen({
       : "annual_leave",
   );
   const [notes, setNotes] = useState(existing?.notes ?? "");
+  const [breakMinutes, setBreakMinutes] = useState(
+    existing?.breakMinutes != null ? String(existing.breakMinutes) : "",
+  );
+  const [breakEnabled, setBreakEnabled] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const preview = useLivePreview(timeIn, timeOut);
+  useEffect(() => {
+    fetchSettings()
+      .then((settings) => setBreakEnabled(settings.breakDeductionEnabled))
+      .catch(() => setBreakEnabled(false));
+  }, []);
+
+  const parsedBreak = breakEnabled ? Number(breakMinutes) || 0 : undefined;
+  const preview = useLivePreview(timeIn, timeOut, parsedBreak);
   const canSave =
     !busy && (mode === "leave" || (timeIn.length > 0 && timeOut.length > 0));
 
@@ -79,9 +99,15 @@ export function DayEntryScreen({
 
   function buildPayload(): EntrySavePayload {
     const trimmedNotes = notes.trim() || null;
-    return mode === "leave"
-      ? { kind: leaveKind, notes: trimmedNotes }
-      : { timeIn, timeOut, notes: trimmedNotes };
+    if (mode === "leave") {
+      return { kind: leaveKind, notes: trimmedNotes };
+    }
+    return {
+      timeIn,
+      timeOut,
+      notes: trimmedNotes,
+      ...(breakEnabled ? { breakMinutes: Number(breakMinutes) || 0 } : {}),
+    };
   }
 
   return (
@@ -130,6 +156,19 @@ export function DayEntryScreen({
                 keyboardType="numbers-and-punctuation"
                 maxLength={5}
               />
+              {breakEnabled && (
+                <>
+                  <Text style={styles.label}>Unpaid break (minutes)</Text>
+                  <TextInput
+                    style={styles.input}
+                    placeholder="30"
+                    value={breakMinutes}
+                    onChangeText={setBreakMinutes}
+                    keyboardType="number-pad"
+                    maxLength={3}
+                  />
+                </>
+              )}
               <Text style={styles.preview}>{preview}</Text>
             </>
           ) : (

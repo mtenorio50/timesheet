@@ -15,6 +15,13 @@
       "when": 1783547194480,
       "tag": "0001_sudden_jigsaw",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1783549023490,
+      "tag": "0002_condemned_talon",
+      "breakpoints": true
     }
   ]
 }
